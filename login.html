@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Acceso al sistema de reservas de Redline Motorsport Racing Simulation Center.">
+  <title>Acceso | Redline Motorsport</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+  <style>
+    :root {
+      --black: #08090a;
+      --graphite: #111316;
+      --panel: #17191d;
+      --panel-soft: #1d2024;
+      --line: #30343a;
+      --white: #f4f5f6;
+      --muted: #9da3aa;
+      --red-dark: #75101a;
+      --red: #b51f2e;
+      --red-bright: #d42b3d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--white);
+      background-color: var(--black);
+      background-image:
+        linear-gradient(27deg, rgba(255,255,255,.018) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.018) 75%),
+        linear-gradient(63deg, rgba(255,255,255,.012) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.012) 75%);
+      background-size: 8px 8px;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    a { color: inherit; }
+
+    .login-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(440px, .85fr);
+    }
+
+    .visual-panel {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        linear-gradient(90deg, rgba(8,9,10,.16) 0%, rgba(8,9,10,.25) 55%, rgba(8,9,10,.96) 100%),
+        linear-gradient(0deg, rgba(8,9,10,.92) 0%, rgba(8,9,10,.08) 55%),
+        url("https://images.unsplash.com/photo-1759169955490-14a66e02da3e?auto=format&fit=crop&q=85&w=1800") center/cover no-repeat;
+    }
+
+    .visual-panel::before,
+    .visual-panel::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 56px;
+      height: 125%;
+      top: -12%;
+      right: 17%;
+      background: rgba(117, 16, 26, .7);
+      transform: skewX(-12deg) rotate(17deg);
+      box-shadow: 0 0 45px rgba(0,0,0,.45);
+    }
+
+    .visual-panel::after {
+      width: 18px;
+      right: 10%;
+      background: rgba(181, 31, 46, .58);
+    }
+
+    .visual-content {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: clamp(2rem, 5vw, 5rem);
+    }
+
+    .eyebrow,
+    .form-label,
+    .meta-label {
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    .eyebrow { color: #d7d9dc; }
+
+    .visual-title {
+      max-width: 720px;
+      margin: .7rem 0 1rem;
+      font-family: "Arial Narrow", "Segoe UI", sans-serif;
+      font-size: clamp(2.5rem, 5vw, 5.6rem);
+      font-stretch: condensed;
+      font-style: italic;
+      font-weight: 900;
+      line-height: .92;
+      letter-spacing: -.035em;
+      text-transform: uppercase;
+    }
+
+    .visual-copy {
+      max-width: 610px;
+      color: #d0d3d6;
+      font-size: clamp(.95rem, 1.3vw, 1.08rem);
+      line-height: 1.65;
+    }
+
+    .telemetry-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin-top: 2.25rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid rgba(255,255,255,.18);
+    }
+
+    .meta-label { color: #aeb3b8; }
+    .meta-value { display: block; margin-top: .25rem; font-weight: 700; }
+
+    .form-panel {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 100vh;
+      padding: 2rem clamp(1.5rem, 5vw, 5rem);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.02), transparent 48%),
+        rgba(12,13,15,.94);
+    }
+
+    .form-panel::before {
+      content: "01 / ACCESS";
+      position: absolute;
+      top: 2rem;
+      right: 2.2rem;
+      color: #51555b;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .18em;
+    }
+
+    .login-card { width: 100%; max-width: 470px; margin: 0 auto; }
+
+    .brand { display: inline-flex; align-items: center; gap: .9rem; text-decoration: none; }
+
+    .brand-lines {
+      display: grid;
+      gap: 5px;
+      width: 35px;
+      flex: 0 0 auto;
+      transform: skewX(-24deg);
+    }
+
+    .brand-lines span {
+      display: block;
+      height: 5px;
+      background: var(--red);
+    }
+
+    .brand-lines span:last-child {
+      width: 72%;
+      margin-left: auto;
+      background: var(--red-dark);
+    }
+
+    .brand-name {
+      display: block;
+      font-family: "Arial Narrow", "Segoe UI", sans-serif;
+      font-size: 1.28rem;
+      font-style: italic;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: .05em;
+    }
+
+    .brand-subtitle {
+      display: block;
+      margin-top: .35rem;
+      color: var(--muted);
+      font-size: .58rem;
+      font-weight: 700;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    .section-rule {
+      position: relative;
+      width: 102px;
+      height: 10px;
+      margin: 2.5rem 0 2rem;
+    }
+
+    .section-rule::before,
+    .section-rule::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      width: 68px;
+      height: 3px;
+      background: var(--red);
+      transform: skewX(-34deg);
+    }
+
+    .section-rule::after {
+      top: 7px;
+      left: 23px;
+      width: 78px;
+      background: var(--red-dark);
+    }
+
+    h1 {
+      margin-bottom: .55rem;
+      font-family: "Arial Narrow", "Segoe UI", sans-serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-style: italic;
+      font-weight: 900;
+      letter-spacing: -.02em;
+      text-transform: uppercase;
+    }
+
+    .intro { margin-bottom: 2rem; color: var(--muted); line-height: 1.6; }
+    .form-label { margin-bottom: .6rem; color: #c1c5c9; }
+
+    .form-control {
+      min-height: 52px;
+      color: var(--white);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      box-shadow: none;
+    }
+
+    .form-control::placeholder { color: #6f757c; }
+    .form-control:hover { border-color: #444951; }
+    .form-control:focus {
+      color: var(--white);
+      background: var(--panel-soft);
+      border-color: var(--red);
+      box-shadow: 0 0 0 .2rem rgba(181,31,46,.14);
+    }
+
+    .form-check-input {
+      background-color: var(--panel);
+      border-color: #555b62;
+      border-radius: 2px !important;
+    }
+
+    .form-check-input:checked { background-color: var(--red); border-color: var(--red); }
+    .form-check-input:focus { box-shadow: 0 0 0 .2rem rgba(181,31,46,.14); }
+
+    .forgot-link {
+      color: #c8cbd0;
+      font-size: .86rem;
+      text-decoration: none;
+      border-bottom: 1px solid #575c63;
+    }
+
+    .forgot-link:hover { color: #fff; border-color: var(--red); }
+
+    .back-link {
+      display: inline-flex;
+      margin-top: 1.45rem;
+      color: #858b92;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    .back-link:hover,
+    .back-link:focus { color: #fff; }
+    .back-link + .section-rule { margin-top: 1.55rem; }
+
+    .btn-redline {
+      position: relative;
+      display: flex;
+      width: 100%;
+      min-height: 52px;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: .78rem 1.25rem;
+      color: #fff;
+      background: var(--red);
+      border: 1px solid var(--red);
+      border-radius: 2px;
+      font-size: .78rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: .14em;
+      text-align: center;
+      text-decoration: none;
+      white-space: nowrap;
+      text-transform: uppercase;
+      transition: transform .18s ease, background-color .18s ease, border-color .18s ease;
+    }
+
+    .btn-redline::after {
+      content: "";
+      position: absolute;
+      width: 23px;
+      height: 140%;
+      top: -20%;
+      right: -13px;
+      background: rgba(74,10,18,.42);
+      transform: skewX(-22deg);
+    }
+
+    .btn-redline:hover,
+    .btn-redline:focus {
+      color: #fff;
+      background: var(--red-bright);
+      border-color: var(--red-bright);
+      box-shadow: 0 0 0 .2rem rgba(181,31,46,.18);
+      transform: translateY(-1px);
+    }
+
+    .access-note {
+      margin: 1.4rem 0 0;
+      padding: 1rem 1.1rem;
+      color: var(--muted);
+      background: rgba(255,255,255,.025);
+      border-left: 2px solid var(--red-dark);
+      font-size: .8rem;
+      line-height: 1.55;
+    }
+
+    .login-footer {
+      margin-top: 2rem;
+      color: #666c73;
+      font-size: .72rem;
+      letter-spacing: .04em;
+    }
+
+    @media (max-width: 991.98px) {
+      .login-shell { grid-template-columns: 1fr; }
+      .visual-panel { min-height: 42vh; }
+      .visual-content { min-height: 42vh; padding: 2rem; }
+      .visual-title { max-width: 620px; font-size: clamp(2.5rem, 9vw, 4.8rem); }
+      .visual-copy { max-width: 560px; }
+      .telemetry-row { margin-top: 1.35rem; }
+      .form-panel { min-height: 58vh; padding-top: 4rem; padding-bottom: 4rem; }
+    }
+
+    @media (max-width: 575.98px) {
+      .visual-panel { min-height: 36vh; }
+      .visual-content { min-height: 36vh; padding: 1.4rem; }
+      .visual-copy, .telemetry-row { display: none; }
+      .form-panel { padding: 3.5rem 1.25rem 2rem; }
+      .form-panel::before { top: 1.2rem; right: 1.25rem; }
+      .section-rule { margin: 2rem 0 1.6rem; }
+      .remember-row { align-items: flex-start !important; gap: .75rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="login-shell">
+    <section class="visual-panel" aria-labelledby="visual-heading">
+      <div class="visual-content">
+        <p class="eyebrow mb-0">Simulación profesional · La Plata</p>
+        <h2 class="visual-title" id="visual-heading">La pista empieza antes de la largada.</h2>
+        <p class="visual-copy mb-0">Entrenamiento, precisión y competencia en simuladores preparados para vivir cada categoría con sensaciones de pista.</p>
+        <div class="telemetry-row" aria-label="Características del centro">
+          <div><span class="meta-label">Simuladores</span><span class="meta-value">12 puestos Pro</span></div>
+          <div><span class="meta-label">Categorías</span><span class="meta-value">05 experiencias</span></div>
+          <div><span class="meta-label">Precisión</span><span class="meta-value">100% inmersiva</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="form-panel" aria-labelledby="login-title">
+      <div class="login-card">
+        <a class="brand" href="experiencias.html" aria-label="Redline Motorsport, experiencias">
+          <span class="brand-lines" aria-hidden="true"><span></span><span></span></span>
+          <span>
+            <span class="brand-name">REDLINE MOTORSPORT</span>
+            <span class="brand-subtitle">Racing Simulation Center</span>
+          </span>
+        </a>
+
+        <a class="back-link" href="experiencias.html">← Volver a experiencias</a>
+        <div class="section-rule" aria-hidden="true"></div>
+        <h1 id="login-title">Acceso de pilotos</h1>
+        <p class="intro">Ingresá para gestionar tus reservas y preparar tu próxima sesión.</p>
+
+        <form>
+          <div class="mb-3">
+            <label class="form-label" for="email">Correo electrónico</label>
+            <input class="form-control" type="email" id="email" name="email" placeholder="piloto@correo.com" autocomplete="email" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="password">Contraseña</label>
+            <input class="form-control" type="password" id="password" name="password" placeholder="Ingresá tu contraseña" autocomplete="current-password" required>
+          </div>
+          <div class="remember-row d-flex justify-content-between align-items-center mb-4">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="remember">
+              <label class="form-check-label small text-white-50" for="remember">Recordar acceso</label>
+            </div>
+            <a class="forgot-link" href="#">Recuperar contraseña</a>
+          </div>
+          <a class="btn btn-redline w-100 d-flex align-items-center justify-content-center" href="reservas.html">Ingresar al panel</a>
+        </form>
+
+        <p class="access-note">Acceso demostrativo: podés ingresar cualquier correo y contraseña para recorrer las pantallas del sistema.</p>
+        <footer class="login-footer">© 2026 Redline Motorsport · Sistema de reservas</footer>
+      </div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYbMmYgOMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
+</body>
+</html>
